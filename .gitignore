@@ -1,6 +1,6 @@
-.vscode/
-.idea/
-node_modules/
-coverage/
-*.swp
+# Build artifacts
+build/
+iso/boot/kernel.bin
+
+# macOS
 .DS_Store
