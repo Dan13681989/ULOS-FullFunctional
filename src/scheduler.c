@@ -15,8 +15,6 @@ static task_t tasks[MAX_TASKS];
 int current_task = -1;
 int task_count = 0;
 
-extern uint32_t saved_esp;  // defined in interrupts.s
-
 void scheduler_init(void) {
     for (int i = 0; i < MAX_TASKS; i++) {
         tasks[i].active = 0;
@@ -36,55 +34,53 @@ int task_create(task_func_t func) {
     uint8_t *stack = kmalloc(STACK_SIZE);
     if (!stack) return -1;
 
+    // Stack layout for task start (similar to earlier cooperative version)
     uint32_t *stack_top = (uint32_t*)(stack + STACK_SIZE);
+    *--stack_top = (uint32_t)task_exit;  // return address
+    *--stack_top = 0;                     // ebp
+    *--stack_top = 0;                     // ebx
+    *--stack_top = 0;                     // esi
+    *--stack_top = 0;                     // edi
+    tasks[idx].esp = (uint32_t)stack_top;
 
-    // Interrupt frame (eip, cs, eflags)
-    uint32_t *iframe = stack_top - 3;
-    iframe[0] = (uint32_t)func;  // eip
-    iframe[1] = 0x08;            // cs
-    iframe[2] = 0x202;           // eflags (IF set)
-
-    // Error code and int_no (skipped by add esp,8)
-    uint32_t *error_code = iframe - 1;
-    *error_code = 0;
-    uint32_t *int_no = error_code - 1;
-    *int_no = 0x80;
-
-    // pusha context (8 regs)
-    uint32_t *ctx = int_no - 1;
-    for (int i = 0; i < 8; i++) ctx[i] = 0;
-
-    tasks[idx].esp = (uint32_t)ctx;
     task_count++;
     return idx;
 }
 
-void schedule(void) {
+void task_yield(void) {
     if (task_count == 0) return;
 
+    // Save current task's ESP
     if (current_task >= 0) {
-        tasks[current_task].esp = saved_esp;
+        __asm__ volatile("pushal");
+        __asm__ volatile("movl %%esp, %0" : "=r"(tasks[current_task].esp));
+        __asm__ volatile("popal");
     }
 
-    int next = (current_task < 0) ? 0 : (current_task + 1) % task_count;
-    while (!tasks[next].active) {
+    // Find next active task
+    int next = current_task;
+    do {
         next = (next + 1) % task_count;
-        if (next == current_task) break;
+    } while (!tasks[next].active && next != current_task);
+
+    if (next == current_task && !tasks[next].active) {
+        // No other active tasks
+        return;
     }
 
     current_task = next;
 
-    __asm__ volatile("mov %0, %%esp" : : "r"(tasks[current_task].esp));
-}
-
-void task_yield(void) {
-    __asm__ volatile("int $0x80");
+    // Restore next task's ESP
+    __asm__ volatile("movl %0, %%esp" : : "r"(tasks[current_task].esp));
+    __asm__ volatile("popal");
+    __asm__ volatile("ret");
 }
 
 void task_exit(void) {
     if (current_task >= 0) {
         tasks[current_task].active = 0;
     }
-    schedule();
+    task_yield();
+    // If we return here, no tasks left; halt
     for (;;) __asm__("hlt");
 }

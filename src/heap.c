@@ -1,8 +1,8 @@
 #include "heap.h"
 #include "console.h"
 
-#define HEAP_START 0x100000
-#define HEAP_SIZE  0x100000
+#define HEAP_START 0x200000   // 2 MB, safely after kernel and boot modules
+#define HEAP_SIZE  0x100000   // 1 MB heap
 
 typedef struct block {
     uint32_t size;
@@ -36,16 +36,6 @@ void *kmalloc(uint32_t size) {
         curr = curr->next;
     }
     return 0;
-}
-
-void *kmalloc_a(uint32_t size) {
-    void *ptr = kmalloc(size + 4095);
-    if (!ptr) return 0;
-    uint32_t addr = (uint32_t)ptr;
-    if (addr & 0xFFF) {
-        addr = (addr + 0x1000) & ~0xFFF;
-    }
-    return (void*)addr;
 }
 
 void kfree(void *ptr) {

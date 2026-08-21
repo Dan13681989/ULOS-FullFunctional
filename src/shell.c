@@ -4,17 +4,22 @@
 #include "scheduler.h"
 #include "bci.h"
 #include "quantum.h"
-#include <string.h>
+
+static int my_stricmp(const char *a, const char *b) {
+    while (*a && *b) {
+        char ca = *a;
+        char cb = *b;
+        if (ca >= 'A' && ca <= 'Z') ca += 32;
+        if (cb >= 'A' && cb <= 'Z') cb += 32;
+        if (ca != cb) return (unsigned char)ca - (unsigned char)cb;
+        a++;
+        b++;
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
 
 static void cmd_help(void) {
-    console_printf("Available commands:\n");
-    console_printf("  help    - show this help\n");
-    console_printf("  echo    - print text\n");
-    console_printf("  clear   - clear screen\n");
-    console_printf("  tasks   - list tasks\n");
-    console_printf("  bci     - read simulated BCI signal\n");
-    console_printf("  quantum - run quantum schedule hook\n");
-    console_printf("  about   - show OS info\n");
+    console_printf("Commands: help, echo, clear, tasks, bci, quantum, about\n");
 }
 
 static void cmd_echo(char *args) {
@@ -26,8 +31,7 @@ static void cmd_clear(void) {
 }
 
 static void cmd_tasks(void) {
-    console_printf("Current task count: %d\n", task_count);
-    console_printf("Running task ID: %d\n", current_task);
+    console_printf("Tasks: count=%d current=%d\n", task_count, current_task);
 }
 
 static void cmd_bci(void) {
@@ -42,7 +46,7 @@ static void cmd_quantum(void) {
 
 static void cmd_about(void) {
     console_printf("ULOS - Universal Layered Operating System\n");
-    console_printf("Preemptive multitasking, paging, heap, shell.\n");
+    console_printf("Cooperative multitasking, polling keyboard, heap.\n");
 }
 
 void shell_run(void) {
@@ -68,13 +72,13 @@ void shell_run(void) {
                     args = input + pos;
                 }
 
-                if (strcmp(cmd, "help") == 0) cmd_help();
-                else if (strcmp(cmd, "echo") == 0) cmd_echo(args);
-                else if (strcmp(cmd, "clear") == 0) cmd_clear();
-                else if (strcmp(cmd, "tasks") == 0) cmd_tasks();
-                else if (strcmp(cmd, "bci") == 0) cmd_bci();
-                else if (strcmp(cmd, "quantum") == 0) cmd_quantum();
-                else if (strcmp(cmd, "about") == 0) cmd_about();
+                if (my_stricmp(cmd, "help") == 0) cmd_help();
+                else if (my_stricmp(cmd, "echo") == 0) cmd_echo(args);
+                else if (my_stricmp(cmd, "clear") == 0) cmd_clear();
+                else if (my_stricmp(cmd, "tasks") == 0) cmd_tasks();
+                else if (my_stricmp(cmd, "bci") == 0) cmd_bci();
+                else if (my_stricmp(cmd, "quantum") == 0) cmd_quantum();
+                else if (my_stricmp(cmd, "about") == 0) cmd_about();
                 else console_printf("Unknown command: %s\n", cmd);
             }
             pos = 0;

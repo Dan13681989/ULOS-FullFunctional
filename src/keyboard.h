@@ -2,8 +2,6 @@
 #define KEYBOARD_H
 
 void keyboard_init(void);
-void keyboard_handler(void);
-char keyboard_getchar(void);
-int  keyboard_haschar(void);
+char keyboard_getchar(void);   // blocking, polls until key pressed
 
 #endif
