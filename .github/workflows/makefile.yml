@@ -1,27 +1,30 @@
-name: Makefile CI
+name: Build ULOS
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: configure
-      run: ./configure
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc make xorriso grub-pc-bin
 
-    - name: Install dependencies
-      run: make
+      - name: Build ULOS
+        run: |
+          make clean all
 
-    - name: Run check
-      run: make check
-
-    - name: Run distcheck
-      run: make distcheck
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ulos-iso
+          path: build/ulos.iso
