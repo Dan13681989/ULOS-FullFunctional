@@ -17,7 +17,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm gcc make xorriso grub-pc-bin
+          sudo apt-get install -y nasm gcc make xorriso grub-pc-bin mtools
 
       - name: Build ULOS
         run: |
