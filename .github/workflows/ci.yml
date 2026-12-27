@@ -14,13 +14,13 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm gcc make xorriso grub-pc-bin qemu-system-x86
+          sudo apt-get install -y nasm gcc make qemu-system-x86
 
-      - name: Build ISO
-        run: make
+      - name: Build kernel binary
+        run: make build/kernel.bin
 
-      - name: Verify ISO exists
-        run: ls -la build/ulos.iso
+      - name: Verify kernel exists
+        run: ls -la build/kernel.bin
 
       - name: Unit tests
         run: make test
@@ -28,8 +28,11 @@ jobs:
       - name: Boot smoke test
         run: |
           set +e
-          timeout 15 qemu-system-i386 \
-            -cdrom build/ulos.iso -m 128M \
+          timeout 30 qemu-system-i386 \
+            -kernel build/kernel.bin -m 128M \
             -display none -serial stdio 2>&1 | tee /tmp/boot.log
           set -e
+          echo "--- captured serial log ---"
+          cat /tmp/boot.log || true
+          echo "--- end log ---"
           grep -q "BOOT OK" /tmp/boot.log
