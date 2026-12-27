@@ -4,7 +4,32 @@
 #define VGA_WIDTH  80
 #define VGA_HEIGHT 25
 #define VGA_MEMORY 0xB8000
+#define SERIAL_PORT 0x3F8
 
+static inline void outb(unsigned short port, unsigned char val) {
+    __asm__ volatile ("outb %0, %1" : : "a"(val), "Nd"(port) : "memory");
+}
+
+static inline unsigned char inb(unsigned short port) {
+    unsigned char ret;
+    __asm__ volatile ("inb %1, %0" : "=a"(ret) : "Nd"(port));
+    return ret;
+}
+
+static void serial_init(void) {
+    outb(SERIAL_PORT + 1, 0x00);  /* disable interrupts */
+    outb(SERIAL_PORT + 3, 0x80);  /* enable DLAB */
+    outb(SERIAL_PORT + 0, 0x03);  /* divisor 3 = 38400 baud */
+    outb(SERIAL_PORT + 1, 0x00);
+    outb(SERIAL_PORT + 3, 0x03);  /* 8N1 */
+    outb(SERIAL_PORT + 2, 0xC7);  /* enable FIFO */
+    outb(SERIAL_PORT + 4, 0x0B);  /* RTS/DSR, IRQs on */
+}
+
+static void serial_putc(char c) {
+    while ((inb(SERIAL_PORT + 5) & 0x20) == 0) { }  /* wait THRE */
+    outb(SERIAL_PORT, (unsigned char)c);
+}
 static unsigned short *vga_buffer = (unsigned short *)VGA_MEMORY;
 static int cursor_x = 0, cursor_y = 0;
 
@@ -22,6 +47,7 @@ static void console_scroll(void) {
 }
 
 void console_putchar(char c) {
+    serial_putc(c);
     if (c == '\n') {
         cursor_x = 0;
         cursor_y++;
@@ -45,6 +71,7 @@ void console_putchar(char c) {
 }
 
 void console_init(void) {
+    serial_init();
     cursor_x = 0;
     cursor_y = 0;
     for (int y = 0; y < VGA_HEIGHT; y++) {

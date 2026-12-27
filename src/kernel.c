@@ -41,6 +41,7 @@ void kernel_main(unsigned long magic, unsigned long addr) {
     task_create(task_worker);
 
     // Run the shell (main task never returns)
+    console_printf("BOOT OK\n");
     shell_run();
 
     while (1) __asm__("hlt");

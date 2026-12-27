@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test-boot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc make xorriso grub-pc-bin qemu-system-x86
+
+      - name: Build ISO
+        run: make
+
+      - name: Verify ISO exists
+        run: ls -la build/ulos.iso
+
+      - name: Unit tests
+        run: make test
+
+      - name: Boot smoke test
+        run: |
+          set +e
+          timeout 15 qemu-system-i386 \
+            -cdrom build/ulos.iso -m 128M \
+            -display none -serial stdio 2>&1 | tee /tmp/boot.log
+          set -e
+          grep -q "BOOT OK" /tmp/boot.log

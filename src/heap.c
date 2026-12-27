@@ -4,15 +4,24 @@
 #define HEAP_START 0x200000   // 2 MB, safely after kernel and boot modules
 #define HEAP_SIZE  0x100000   // 1 MB heap
 
+#ifdef HEAP_HOST_TEST
+static uint8_t heap_area[HEAP_SIZE];
+#endif
+
 typedef struct block {
     uint32_t size;
     int free;
     struct block *next;
 } block_t;
 
-static block_t *heap_head = (block_t*)HEAP_START;
+static block_t *heap_head = 0;
 
 void heap_init(void) {
+#ifdef HEAP_HOST_TEST
+    heap_head = (block_t *)heap_area;
+#else
+    heap_head = (block_t *)HEAP_START;
+#endif
     heap_head->size = HEAP_SIZE - sizeof(block_t);
     heap_head->free = 1;
     heap_head->next = 0;
