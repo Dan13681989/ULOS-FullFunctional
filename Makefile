@@ -55,7 +55,7 @@ TEST_BIN = $(BUILD_DIR)/test_heap
 
 $(TEST_BIN): tests/test_heap.c src/heap.c
 	@mkdir -p $(BUILD_DIR)
-	$(CC) -Wall -Wextra -Isrc tests/test_heap.c src/heap.c -o $@
+	$(CC) -Wall -Wextra -Isrc -DHEAP_HOST_TEST tests/test_heap.c src/heap.c -o $@
 
 test: $(TEST_BIN)
 	./$(TEST_BIN)
