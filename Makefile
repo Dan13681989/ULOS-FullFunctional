@@ -72,13 +72,3 @@ debug: $(KERNEL_BIN)
 	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
 
 .PHONY: debug
-
-debug: $(KERNEL_BIN)
-	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
-
-.PHONY: debug
-
-debug: $(KERNEL_BIN)
-	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
-
-.PHONY: debug
