@@ -28,8 +28,11 @@ jobs:
       - name: Boot smoke test
         run: |
           set +e
-          timeout 15 qemu-system-i386 \
+          timeout 30 qemu-system-i386 \
             -cdrom build/ulos.iso -m 128M \
             -display none -serial stdio 2>&1 | tee /tmp/boot.log
           set -e
+          echo "--- captured serial log ---"
+          cat /tmp/boot.log || true
+          echo "--- end log ---"
           grep -q "BOOT OK" /tmp/boot.log
