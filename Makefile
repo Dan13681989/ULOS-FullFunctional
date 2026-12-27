@@ -4,7 +4,7 @@ LD = ld
 GRUB_MKRESCUE = grub-mkrescue
 QEMU = qemu-system-i386
 
-CFLAGS = -m32 -ffreestanding -fno-pie -fno-stack-protector -Wall -Wextra -O2
+CFLAGS = -g -m32 -ffreestanding -fno-pie -fno-stack-protector -Wall -Wextra -O2
 ASFLAGS = -f elf32
 LDFLAGS = -m elf_i386 -T src/linker.ld
 
@@ -62,8 +62,23 @@ test: $(TEST_BIN)
 
 .PHONY: test
 
-run-docker:
+run-docker: $(ISO_IMAGE)
 	docker run --rm -it -v "$(PWD)":/workspace ulos \
 	  qemu-system-i386 -cdrom $(ISO_IMAGE) -m 128M -display curses
 
 .PHONY: run-docker
+
+debug: $(KERNEL_BIN)
+	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
+
+.PHONY: debug
+
+debug: $(KERNEL_BIN)
+	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
+
+.PHONY: debug
+
+debug: $(KERNEL_BIN)
+	$(QEMU) -kernel $(KERNEL_BIN) -m 128M -s -S -display curses -serial stdio
+
+.PHONY: debug
