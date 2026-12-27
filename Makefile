@@ -61,3 +61,9 @@ test: $(TEST_BIN)
 	./$(TEST_BIN)
 
 .PHONY: test
+
+run-docker:
+	docker run --rm -it -v "$(PWD)":/workspace ulos \
+	  qemu-system-i386 -cdrom $(ISO_IMAGE) -m 128M -display curses
+
+.PHONY: run-docker

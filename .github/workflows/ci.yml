@@ -36,3 +36,11 @@ jobs:
           cat /tmp/boot.log || true
           echo "--- end log ---"
           grep -q "BOOT OK" /tmp/boot.log
+
+      - name: Upload kernel artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ulos-kernel-${{ github.sha }}
+          path: build/kernel.bin
+          retention-days: 14
