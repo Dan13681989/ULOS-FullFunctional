@@ -48,6 +48,11 @@ static void console_scroll(void) {
 
 void console_putchar(char c) {
     serial_putc(c);
+    if (c == '\b') {
+        if (cursor_x > 0)
+            cursor_x--;
+        return;
+    }
     if (c == '\n') {
         cursor_x = 0;
         cursor_y++;
