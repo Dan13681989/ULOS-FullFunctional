@@ -54,6 +54,16 @@ void console_putchar(char c) {
         return;
     }
     if (c == '\n') {
+        cursor_x = 0;
+        cursor_y++;
+        if (cursor_y >= VGA_HEIGHT)
+            console_scroll();
+        return;
+    }
+    if (c == '\r') {
+        cursor_x = 0;
+        return;
+    }
 
     vga_buffer[cursor_y * VGA_WIDTH + cursor_x] = (unsigned short)c | (0x07 << 8);
     cursor_x++;
